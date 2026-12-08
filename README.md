@@ -5,6 +5,8 @@ WYSIWYG-export (CSV/XLS) of een MVR-bestand. Eén commando of drag-and-drop in d
 browser: van ruwe fixture-data naar voorblad, samenvatting, patch list en
 power/circuit-schema — met je CAD-plots achteraan meegevoegd.
 
+![Systeem-samenvatting en patch list uit de meegeleverde demoplot](docs/lightbook-paginas.png)
+
 ## Wat het maakt
 
 De PDF bevat:
@@ -121,6 +123,8 @@ met `--pagesize a4` krijg je A4. De brede tabellen schalen mee met het formaat.
 ```bash
 lightbook web            # http://127.0.0.1:8770
 ```
+
+![De web-UI: bronbestand, extra's en projectgegevens](docs/web-ui.jpg)
 
 Sleep je databestand erin, optioneel een power-bron en CAD-plot-PDF's, vul
 projectgegevens in, klik **Analyseren** voor een live samenvatting of
