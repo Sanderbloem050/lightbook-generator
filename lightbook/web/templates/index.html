@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightbook</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2b3444;
+    --ink:#e6edf3; --dim:#8b98a9; --accent:#e5484d; --accent2:#c0202a;
+    --ok:#3fb950; --warn:#d29922; --danger:#f85149; --chip:#3a2226;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 26px;border-bottom:1px solid var(--line);
+    display:flex;align-items:baseline;gap:14px}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header .tag{color:var(--accent);font-weight:600;font-size:13px;letter-spacing:2px}
+  header .ver{margin-left:auto;color:var(--dim);font-size:12px}
+  .status{display:flex;align-items:center;gap:7px;font-size:12px;padding:4px 10px;
+    border-radius:20px;border:1px solid var(--line)}
+  .status .dot{width:9px;height:9px;border-radius:50%}
+  .status.on{color:var(--ok)} .status.on .dot{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+  .status.off{color:var(--danger)} .status.off .dot{background:var(--danger)}
+  main{display:grid;grid-template-columns:400px 1fr;gap:0;min-height:calc(100vh - 61px)}
+  .left{padding:22px;border-right:1px solid var(--line);overflow-y:auto}
+  .right{padding:22px 26px;overflow-y:auto}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);
+    margin:22px 0 10px;font-weight:600}
+  h2:first-child{margin-top:0}
+  .drop{border:1.5px dashed var(--line);border-radius:10px;padding:22px 16px;
+    text-align:center;cursor:pointer;transition:.15s;background:var(--panel)}
+  .drop:hover,.drop.over{border-color:var(--accent);background:var(--panel2)}
+  .drop .big{font-size:14px;font-weight:600}
+  .drop .sub{font-size:12px;color:var(--dim);margin-top:4px}
+  .drop.filled{border-style:solid;border-color:var(--ok)}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);
+    border:1px solid var(--line);border-radius:20px;padding:5px 12px;margin:6px 6px 0 0;
+    font-size:12.5px}
+  .chip b{color:var(--ink)} .chip .x{color:var(--dim);cursor:pointer;font-weight:700}
+  .chip .x:hover{color:var(--danger)}
+  label.fld{display:block;margin:12px 0 4px;font-size:12.5px;color:var(--dim)}
+  input[type=text]{width:100%;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:7px;padding:9px 11px;font-size:14px}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .row{display:flex;gap:10px} .row>*{flex:1}
+  .toggle{display:flex;align-items:center;gap:10px;margin-top:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 12px}
+  .toggle input{width:18px;height:18px;accent-color:var(--accent)}
+  .toggle .t{font-size:13.5px}.toggle .s{font-size:11.5px;color:var(--dim)}
+  .seg{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  .seg button{flex:1;background:var(--panel);color:var(--dim);border-radius:0;
+    font-weight:500;font-size:13px;padding:9px}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:600}
+  .btns{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+  button{border:none;border-radius:8px;padding:12px 16px;font-size:14px;font-weight:600;
+    cursor:pointer;transition:.15s}
+  .primary{background:var(--accent);color:#fff}.primary:hover{background:var(--accent2)}
+  .ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .ghost:hover{border-color:var(--accent)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .empty{color:var(--dim);text-align:center;margin-top:80px}
+  .empty .ico{font-size:44px;opacity:.4}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card .n{font-size:28px;font-weight:700}.card .l{font-size:11.5px;color:var(--dim);
+    text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;
+    letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:7px 10px;border-bottom:1px solid #202836}
+  tr:hover td{background:var(--panel)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .sect{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:16px 18px;margin-bottom:18px}
+  .sect h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+  .warn{background:#2a220e;border:1px solid var(--warn);color:#f0c674;border-radius:8px;
+    padding:10px 12px;font-size:12.5px;margin-bottom:8px}
+  .err{background:#2a1213;border:1px solid var(--danger);color:#ffb4ae;border-radius:8px;
+    padding:12px 14px;font-size:13px;margin-bottom:14px}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid #fff5;
+    border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  /* Toewijs-scherm */
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .bar input[type=text],.bar select{background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:7px;padding:8px 10px;font-size:13px}
+  .link{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;padding:0}
+  .distro{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-bottom:10px}
+  .distro.over{border-color:var(--danger)}
+  .distro .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .distro .dh b{font-size:14px}.distro .dh .meta{color:var(--dim);font-size:12px}
+  .chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+  .chan{border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:11px}
+  .chan .cl{display:flex;justify-content:space-between;color:var(--dim)}
+  .chan .track{height:5px;background:var(--panel2);border-radius:3px;margin-top:4px;overflow:hidden}
+  .chan .fill{height:100%;background:var(--ok)}
+  .chan.warn .fill{background:var(--danger)} .chan.warn{border-color:var(--danger)}
+  .ftbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .ftbl th{position:sticky;top:0;background:var(--bg)}
+  .ftbl td,.ftbl th{padding:5px 8px;border-bottom:1px solid #202836;text-align:left}
+  .ftbl select,.ftbl input{background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:5px;padding:4px 6px;font-size:12px;width:100%}
+  .ftbl .wrap{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  @media(max-width:900px){main{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}
+    .grid2{grid-template-columns:1fr}.left{border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lightbook</h1><span class="tag">GENERATOR</span>
+  <span class="ver">WYSIWYG · MVR → PDF + grandMA3</span>
+  <span id="status" class="status off"><span class="dot"></span><span class="txt">verbinden…</span></span>
+</header>
+<main>
+  <div class="left">
+    <h2>1 · Bron</h2>
+    <div class="drop" id="dropSource" data-input="source">
+      <div class="big">Sleep je databestand hierheen</div>
+      <div class="sub">CSV · XLS · XLSX · MVR</div>
+    </div>
+    <div id="chipSource"></div>
+
+    <h2>2 · Extra (optioneel)</h2>
+    <div class="drop" id="dropPower" data-input="power">
+      <div class="big">Power-bron</div>
+      <div class="sub">CSV/XLS met wattage of PowerCh — bv. bij een MVR</div>
+    </div>
+    <div id="chipPower"></div>
+    <div class="drop" id="dropPlots" data-input="plots" style="margin-top:12px">
+      <div class="big">CAD-plots</div>
+      <div class="sub">Eén of meer PDF's — worden achteraan geplakt</div>
+    </div>
+    <div id="chipPlots"></div>
+    <div class="drop" id="dropLogos" data-input="logos" style="margin-top:12px">
+      <div class="big">Logo's</div>
+      <div class="sub">PNG/JPG — komen op het voorblad</div>
+    </div>
+    <div id="chipLogos"></div>
+
+    <h2>3 · Projectgegevens</h2>
+    <label class="fld">Projectnaam</label>
+    <input type="text" id="project" placeholder="bv. Mainstage 2026">
+    <div class="row">
+      <div><label class="fld">Versie</label><input type="text" id="version" placeholder="v1"></div>
+      <div><label class="fld">Auteur</label><input type="text" id="author" placeholder="S. Bloem"></div>
+    </div>
+    <div class="toggle">
+      <input type="checkbox" id="ma3" checked>
+      <div><div class="t">grandMA3 patch-XML meeleveren</div>
+        <div class="s">levert een .zip met PDF + .ma3.xml</div></div>
+    </div>
+    <label class="fld">Paginaformaat (liggend)</label>
+    <div class="seg" id="pagesize">
+      <button type="button" class="on" data-v="a3">A3 — meer ruimte</button>
+      <button type="button" data-v="a4">A4</button>
+    </div>
+
+    <div class="btns">
+      <button class="ghost" id="btnInspect" disabled>Analyseren</button>
+      <button class="primary" id="btnGenerate" disabled>Lightbook genereren ⬇</button>
+    </div>
+  </div>
+
+  <div class="right" id="right">
+    <div class="empty" id="empty">
+      <div class="ico">◈</div>
+      <p>Kies een databestand en klik <b>Analyseren</b> om de samenvatting te zien,<br>
+      of ga meteen voor <b>Lightbook genereren</b>.</p>
+    </div>
+    <div id="result" style="display:none"></div>
+  </div>
+</main>
+
+<script>
+const files = { source:null, power:null, plots:[], logos:[] };
+const $ = s => document.querySelector(s);
+
+function setupDrop(id, input, multi){
+  const el = document.getElementById(id);
+  const pick = ()=>{ const inp=document.createElement('input'); inp.type='file';
+    if(multi) inp.multiple=true;
+    inp.onchange=()=>addFiles(input, [...inp.files], multi); inp.click(); };
+  el.addEventListener('click', pick);
+  el.addEventListener('dragover', e=>{e.preventDefault(); el.classList.add('over');});
+  el.addEventListener('dragleave', ()=>el.classList.remove('over'));
+  el.addEventListener('drop', e=>{e.preventDefault(); el.classList.remove('over');
+    addFiles(input, [...e.dataTransfer.files], multi);});
+}
+function addFiles(input, list, multi){
+  if(!list.length) return;
+  if(multi){ files[input].push(...list); }
+  else { files[input] = list[0]; }
+  renderChips(); syncButtons();
+}
+function removeFile(input, idx){
+  if(idx===undefined) files[input]=null; else files[input].splice(idx,1);
+  renderChips(); syncButtons();
+}
+function chip(input, name, idx){
+  return `<span class="chip"><b>${name}</b><span class="x"
+    onclick="removeFile('${input}'${idx!==undefined?','+idx:''})">✕</span></span>`;
+}
+function renderChips(){
+  $('#chipSource').innerHTML = files.source ? chip('source', files.source.name) : '';
+  $('#chipPower').innerHTML  = files.power  ? chip('power', files.power.name)  : '';
+  $('#chipPlots').innerHTML  = files.plots.map((f,i)=>chip('plots', f.name, i)).join('');
+  $('#chipLogos').innerHTML  = files.logos.map((f,i)=>chip('logos', f.name, i)).join('');
+  document.getElementById('dropSource').classList.toggle('filled', !!files.source);
+}
+function syncButtons(){
+  const ok = !!files.source;
+  $('#btnInspect').disabled = !ok;
+  $('#btnGenerate').disabled = !ok;
+}
+setupDrop('dropSource','source',false);
+setupDrop('dropPower','power',false);
+setupDrop('dropPlots','plots',true);
+setupDrop('dropLogos','logos',true);
+
+// Live serverstatus — groen = verbonden, rood = server weg
+async function pingStatus(){
+  const el = $('#status');
+  try{
+    const r = await fetch('/api/ping', {cache:'no-store'});
+    const ok = r.ok;
+    el.className = 'status ' + (ok?'on':'off');
+    el.querySelector('.txt').textContent = ok ? 'server verbonden' : 'server reageert niet';
+  }catch(e){
+    el.className = 'status off';
+    el.querySelector('.txt').textContent = 'server offline — herstart lightbook web';
+  }
+}
+pingStatus(); setInterval(pingStatus, 3000);
+
+// A3/A4 keuzeknoppen
+document.querySelectorAll('#pagesize button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#pagesize button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+});
+
+// ===== Stroom toewijzen aan verdelers =====
+let catalog = [];
+fetch('/api/distros').then(r=>r.json()).then(d=>catalog=d).catch(()=>{});
+window.assignFx = []; let instances = [];
+
+function distroType(key){ return catalog.find(c=>c.key===key); }
+function phaseOf(key, ch){
+  const t=distroType(key); if(!t||!ch) return null;
+  if(t.phase_mode==='blocked'){ const third=Math.max(1,Math.ceil(t.channels/3));
+    return Math.min(3, Math.floor((ch-1)/third)+1); }
+  return ((ch-1)%3)+1;
+}
+function chanOf(output){ if(!output) return 0;
+  const m=String(output).split('.')[0].match(/\d+/g); return m?parseInt(m[m.length-1]):0; }
+function bsForCircuit(name){ const i=instances.find(x=>x.name===name);
+  const t=i?distroType(i.type):null; return (t&&t.box_size)||8; }
+function boxLabel(globalOut, bs){ if(!globalOut) return '';
+  return `BO${Math.ceil(globalOut/bs)}.${((globalOut-1)%bs)+1}`; }
+function parseOut(str, bs){                 // accepteert "BO2.5", "2.5" of "13"
+  const s=String(str).trim().toUpperCase().replace(/^BO/,'');
+  if(s.includes('.')){ const [b,o]=s.split('.').map(x=>parseInt(x,10));
+    if(b&&o) return (b-1)*bs+o; }
+  const n=parseInt(s,10); return isNaN(n)?0:n; }
+
+function openAssign(){
+  const d=window.lastData; if(!d || !d.fixture_list) return;
+  window.assignFx = d.fixture_list.map(f=>({...f}));
+  const names=[...new Set(assignFx.filter(f=>f.circuit).map(f=>f.circuit))];
+  instances = names.map(n=>{
+    const t=catalog.find(c=>n.toLowerCase().includes(c.key.toLowerCase()));
+    return {name:n, type:(t||catalog[0]||{key:''}).key};
+  });
+  renderAssign();
+}
+function backToSummary(){ renderSummary(window.lastData); }
+
+function fxSummary(list){
+  const c={}; list.forEach(f=>c[f.type]=(c[f.type]||0)+1);
+  return Object.entries(c).map(([t,n])=>`${n}× ${t}`).join(' · ');
+}
+function computeRack(inst){
+  const t=distroType(inst.type)||{channels:12,amp:16,voltage:230,box_size:8};
+  const outs={};   // uitgang(=kanaal)nummer -> fixtures (doorgelust)
+  assignFx.filter(f=>f.circuit===inst.name).forEach(f=>{
+    const o=chanOf(f.output)||0; (outs[o]=outs[o]||[]).push(f); });
+  const rows=Object.keys(outs).map(Number).sort((a,b)=>a-b).map(o=>{
+    const watt=outs[o].reduce((s,f)=>s+f.watt,0);
+    const cur=watt/t.voltage, load=t.amp?cur/t.amp:0;
+    return {out:o, box:Math.ceil(o/(t.box_size||8)), phase:phaseOf(inst.type,o),
+            watt, cur, load, over:load>1, fx:outs[o]};
+  });
+  return {t, rows, over:rows.some(r=>r.over), total:rows.reduce((s,r)=>s+r.watt,0)};
+}
+
+function renderRacks(){
+  const box=$('#racksBox'); if(!box) return;
+  if(!instances.length){ box.innerHTML='<div style="color:var(--dim);font-size:13px">Nog geen verdelers. Voeg er hierboven één toe.</div>'; return; }
+  box.innerHTML = instances.map(inst=>{
+    const rk=computeRack(inst);
+    // groepeer uitgangen per break-out box
+    const boxes={};
+    rk.rows.forEach(r=>{ (boxes[r.box]=boxes[r.box]||[]).push(r); });
+    const bs = rk.t.box_size||8;
+    const boxHtml = Object.keys(boxes).map(Number).sort((a,b)=>a-b).map(bn=>{
+      const outs = boxes[bn].map(r=>`<div class="chan ${r.over?'warn':''}">
+        <div class="cl"><span>uitg. ${((r.out-1)%bs)+1} · L${r.phase||'?'}</span><span>${(r.load*100).toFixed(0)}%</span></div>
+        <div>${fxSummary(r.fx)}</div>
+        <div style="color:var(--dim)">${fmtW(r.watt)} · ${r.cur.toFixed(1)}A${r.fx.length>1?' · '+r.fx.length+' doorgelust':''}</div>
+        <div class="track"><div class="fill" style="width:${Math.min(100,r.load*100)}%"></div></div>
+      </div>`).join('');
+      return `<div style="margin-top:8px"><div style="font-size:11px;color:var(--dim);margin-bottom:4px">
+        📦 Break-out box ${bn} (uitgangen ${(bn-1)*bs+1}–${bn*bs})</div>
+        <div class="chans">${outs}</div></div>`;
+    }).join('') || '<div style="color:var(--dim);font-size:12px">geen fixtures toegewezen</div>';
+    return `<div class="distro ${rk.over?'over':''}">
+      <div class="dh"><b>${inst.name}</b>
+        <span class="meta">${rk.t.channels} uitg. · ${rk.t.amp}A/uitg. · box van ${bs} · ${fmtW(rk.total)}${rk.over?' · ⚠ OVERBELAST':''}
+        <button class="link" onclick="removeInstance('${inst.name.replace(/'/g,"")}')">verwijderen</button></span>
+      </div>${boxHtml}</div>`;
+  }).join('');
+}
+
+function renderAssign(){
+  const res=$('#result'); res.style.display='block'; $('#empty').style.display='none';
+  const typeOpts = catalog.map(c=>`<option value="${c.key}">${c.key} (${c.channels}ch/${c.amp}A)</option>`).join('');
+  const instOpts = `<option value="">—</option>`+instances.map(i=>`<option value="${i.name}">${i.name}</option>`).join('');
+  const rows = assignFx.map(f=>`<tr>
+    <td><input type="checkbox" class="fxsel" data-idx="${f.idx}"></td>
+    <td>${f.type}</td><td class="num">${f.watt} W</td><td>${f.patch||''}</td>
+    <td>${f.position||''}</td>
+    <td><select onchange="setFx(${f.idx},'circuit',this.value)">${
+      `<option value=""${f.circuit?'':' selected'}>—</option>`+
+      instances.map(i=>`<option value="${i.name}"${f.circuit===i.name?' selected':''}>${i.name}</option>`).join('')
+    }</select></td>
+    <td><input type="text" value="${f.output?boxLabel(chanOf(f.output),bsForCircuit(f.circuit)):''}" placeholder="BO1.1" onchange="setOut(${f.idx},this.value)"></td>
+  </tr>`).join('');
+  res.innerHTML = `
+    <div class="bar"><button class="link" onclick="backToSummary()">← terug naar samenvatting</button></div>
+    <div class="sect"><h3>Verdelers</h3>
+      <div class="bar">
+        <input type="text" id="newDistroName" placeholder="naam, bv. Distro 1">
+        <select id="newDistroType">${typeOpts}</select>
+        <button class="ghost" onclick="addInstance()">+ verdeler toevoegen</button>
+      </div>
+      <div id="racksBox"></div>
+    </div>
+    <div class="sect"><h3>Fixtures toewijzen</h3>
+      <div class="bar">
+        <button class="link" onclick="selectAllFx(true)">alles</button>
+        <button class="link" onclick="selectAllFx(false)">niets</button>
+        <span style="color:var(--dim);font-size:12px">selectie →</span>
+        <select id="bulkDistro">${instOpts}</select>
+        <label style="font-size:12px;color:var(--dim)"><input type="checkbox" id="bulkSpread" checked> automatisch over break-out boxen verdelen</label>
+        <button class="ghost" onclick="applyBulk()">toepassen</button>
+      </div>
+      <div class="wrap"><table class="ftbl"><thead><tr>
+        <th></th><th>Type</th><th class="num">Watt</th><th>Patch</th><th>Positie</th>
+        <th>Verdeler</th><th>Uitgang</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      <div class="bar" style="margin-top:14px">
+        <button class="primary" onclick="$('#btnGenerate').click()">Lightbook genereren met deze toewijzing ⬇</button>
+      </div>
+    </div>`;
+  renderRacks();
+}
+
+function setFx(idx, field, val){
+  const f=assignFx.find(x=>x.idx===idx); if(f){ f[field]=val; renderRacks(); }
+}
+function setOut(idx, val){
+  const f=assignFx.find(x=>x.idx===idx); if(!f) return;
+  const g=parseOut(val, bsForCircuit(f.circuit));
+  f.output = g? String(g) : '';
+  renderRacks();
+}
+function addInstance(){
+  const name=($('#newDistroName').value||'').trim(); const type=$('#newDistroType').value;
+  if(!name) return;
+  if(!instances.some(i=>i.name===name)) instances.push({name, type});
+  $('#newDistroName').value='';
+  renderAssign();
+}
+function removeInstance(name){
+  instances=instances.filter(i=>i.name!==name);
+  assignFx.forEach(f=>{ if(f.circuit===name){ f.circuit=''; f.output=''; } });
+  renderAssign();
+}
+function selectAllFx(on){ document.querySelectorAll('.fxsel').forEach(c=>c.checked=on); }
+function applyBulk(){
+  const inst=$('#bulkDistro').value; if(!inst) return;
+  const spread=$('#bulkSpread').checked;
+  const idxs=[...document.querySelectorAll('.fxsel')].filter(c=>c.checked).map(c=>+c.dataset.idx);
+  if(!idxs.length) return;
+  const t=distroType(instances.find(i=>i.name===inst)?.type)||{channels:12,amp:16,voltage:230};
+  const sel=idxs.map(i=>assignFx.find(x=>x.idx===i)).filter(Boolean);
+  sel.forEach(f=>f.circuit=inst);
+  if(spread){
+    const maxW=t.amp*t.voltage, bs=t.box_size||8, boxes=Math.ceil(t.channels/bs);
+    const load={};   // uitgang -> watt (bestaande toewijzingen meetellen)
+    assignFx.filter(f=>f.circuit===inst && !idxs.includes(f.idx)).forEach(f=>{
+      const o=chanOf(f.output)||0; if(o) load[o]=(load[o]||0)+f.watt; });
+    // zwaarste eerst = betere verdeling; vul box voor box, binnen een box de
+    // minst belaste uitgang die nog past onder de ampèregrens
+    [...sel].sort((a,b)=>b.watt-a.watt).forEach(f=>{
+      let chosen=null;
+      for(let box=1; box<=boxes && chosen===null; box++){
+        const start=(box-1)*bs+1, end=Math.min(box*bs, t.channels);
+        let bestLoad=Infinity;
+        for(let o=start;o<=end;o++){
+          const cur=load[o]||0;
+          if(cur+f.watt<=maxW && cur<bestLoad){ bestLoad=cur; chosen=o; }
+        }
+      }
+      if(chosen===null){   // past nergens binnen amp -> minst belaste uitgang
+        chosen=1; for(let o=1;o<=t.channels;o++){ if((load[o]||0)<(load[chosen]||0)) chosen=o; }
+      }
+      f.output=String(chosen); load[chosen]=(load[chosen]||0)+f.watt;
+    });
+  }
+  renderAssign();
+}
+
+function baseForm(){
+  const fd = new FormData();
+  fd.append('source', files.source);
+  if(files.power) fd.append('power', files.power);
+  files.plots.forEach(f=>fd.append('plots', f));
+  files.logos.forEach(f=>fd.append('logos', f));
+  fd.append('project', $('#project').value);
+  fd.append('version', $('#version').value);
+  fd.append('author', $('#author').value);
+  fd.append('ma3', $('#ma3').checked ? '1':'0');
+  fd.append('pagesize', document.querySelector('#pagesize button.on').dataset.v);
+  if(window.assignFx && assignFx.length){
+    const a = assignFx.filter(f=>f.circuit).map(f=>({idx:f.idx, circuit:f.circuit, output:f.output||''}));
+    if(a.length) fd.append('assign', JSON.stringify(a));
+  }
+  return fd;
+}
+function busy(btn, on, label){
+  btn.disabled = on;
+  btn.dataset.label = btn.dataset.label || btn.textContent;
+  btn.innerHTML = on ? `<span class="spin"></span> ${label}` : btn.dataset.label;
+}
+function showError(msg){
+  $('#empty').style.display='none';
+  $('#result').style.display='block';
+  $('#result').innerHTML = `<div class="err">⚠ ${msg}</div>`;
+}
+function netMsg(e){
+  // fetch() gooit een TypeError als de server onbereikbaar is
+  if(e instanceof TypeError || /failed to fetch/i.test(e.message||'')){
+    return 'Geen verbinding met de server. Staat het venster van '+
+      '<code>lightbook web</code> nog open? Sluit je het, dan stopt de server. '+
+      'Start hem opnieuw en herlaad deze pagina.';
+  }
+  return e.message;
+}
+
+$('#btnInspect').onclick = async ()=>{
+  busy($('#btnInspect'), true, 'Analyseren…');
+  try{
+    const r = await fetch('/api/inspect', {method:'POST', body:baseForm()});
+    const d = await r.json();
+    if(!r.ok){ showError(d.error||'Analyse mislukt'); return; }
+    renderSummary(d);
+  }catch(e){ showError(netMsg(e)); }
+  finally{ busy($('#btnInspect'), false); syncButtons(); }
+};
+
+$('#btnGenerate').onclick = async ()=>{
+  busy($('#btnGenerate'), true, 'Genereren…');
+  try{
+    const r = await fetch('/api/generate', {method:'POST', body:baseForm()});
+    if(!r.ok){ const d=await r.json().catch(()=>({})); showError(d.error||'Genereren mislukt'); return; }
+    const blob = await r.blob();
+    const cd = r.headers.get('Content-Disposition')||'';
+    const m = cd.match(/filename="?([^"]+)"?/);
+    const name = m ? m[1] : 'Lightbook.pdf';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=name; a.click();
+    URL.revokeObjectURL(url);
+  }catch(e){ showError(netMsg(e)); }
+  finally{ busy($('#btnGenerate'), false); syncButtons(); }
+};
+
+function fmtW(w){ return w>=1000 ? (w/1000).toFixed(2).replace('.',',')+' kW' : w+' W'; }
+function renderSummary(d){
+  window.lastData = d;
+  $('#empty').style.display='none';
+  const res = $('#result'); res.style.display='block';
+  const warn = (d.warnings||[]).map(w=>`<div class="warn">⚠ ${w}</div>`).join('');
+  const assignBtn = `<div class="bar"><button class="ghost" onclick="openAssign()">⚡ Stroom toewijzen aan verdelers</button>
+    <span style="color:var(--dim);font-size:12px">${d.has_racks?'er zijn al toewijzingen — pas ze hier aan':'nog geen circuits toegewezen — verdeel ze hier over verdelers'}</span></div>`;
+  const cards = `<div class="cards">
+    <div class="card"><div class="n">${d.fixtures}</div><div class="l">Fixtures</div></div>
+    <div class="card"><div class="n">${d.patched}</div><div class="l">Gepatcht</div></div>
+    <div class="card"><div class="n">${d.universes.length}</div><div class="l">Universes</div></div>
+    <div class="card"><div class="n">${fmtW(d.total_watt)}</div><div class="l">Totaal vermogen</div></div>
+  </div>`;
+  const typeRows = d.types.map(t=>`<tr><td>${t.type}</td>
+    <td class="num">${t.count}</td><td class="num">${fmtW(t.watt)}</td></tr>`).join('');
+  const uniRows = d.universes.map(u=>`<tr><td>Universe ${u.universe}</td>
+    <td class="num">${u.count}</td><td class="num">${u.lo}–${u.hi}</td></tr>`).join('');
+  const phRows = (d.phases||[]).map(p=>`<tr><td>L${p.phase}</td>
+    <td class="num">${p.circuits}</td><td class="num">${p.fixtures}</td>
+    <td class="num">${fmtW(p.watt)}</td><td class="num">${p.current} A</td></tr>`).join('');
+  const peak = Math.max(0, ...(d.phases||[]).map(p=>p.current));
+  const phaseHint = d.has_circuits
+    ? `Onbalans ${d.imbalance} A tussen zwaarste en lichtste fase.`
+    : `Fasen automatisch gebalanceerd — nog geen handmatige circuits. Gebruik `+
+      `<code>lightbook circuits</code> voor een invulsjabloon.`;
+  let rackSect = '';
+  if(d.has_racks && d.racks && d.racks.length){
+    const rRows = d.racks.map(r=>`<tr>
+      <td>${r.name}</td><td>${r.type}</td><td class="num">${r.channels}</td>
+      <td class="num">${fmtW(r.watt)}</td>
+      <td class="num">${r.l1} / ${r.l2} / ${r.l3} A</td>
+      <td>${r.overload?'<b style="color:var(--danger)">OVERBELAST</b>':'ok'}</td>
+    </tr>`).join('');
+    rackSect = `<div class="sect"><h3>Rack-schema's (stroomverdelers)</h3>
+      <table><thead><tr><th>Verdeler</th><th>Type</th><th class="num">Kan.</th>
+      <th class="num">Watt</th><th class="num">L1/L2/L3</th><th>Status</th></tr></thead>
+      <tbody>${rRows}</tbody></table></div>`;
+  }
+  let circuitSect = '';
+  if(d.has_circuits && d.circuits.length){
+    const cRows = d.circuits.map(c=>`<tr><td>${c.circuit}</td>
+      <td class="num">${c.phase?('L'+c.phase):'–'}</td><td class="num">${c.count}</td>
+      <td class="num">${fmtW(c.watt)}</td><td class="num">${c.current} A</td></tr>`).join('');
+    circuitSect = `<div class="sect"><h3>Circuit-schema</h3>
+      <table><thead><tr><th>Circuit</th><th class="num">Fase</th><th class="num">Fix</th>
+      <th class="num">Watt</th><th class="num">Stroom</th></tr></thead>
+      <tbody>${cRows}</tbody></table></div>`;
+  }
+  res.innerHTML = warn + assignBtn + cards + `
+    <div class="sect"><h3>Fase-balans (L1/L2/L3) · piek ${peak} A</h3>
+      <table><thead><tr><th>Fase</th><th class="num">Circuits</th><th class="num">Fix</th>
+      <th class="num">Belasting</th><th class="num">Stroom @230V</th></tr></thead>
+      <tbody>${phRows}</tbody></table>
+      <div style="color:var(--dim);font-size:12px;margin-top:8px">${phaseHint}</div></div>
+    ${rackSect}
+    ${circuitSect}
+    <div class="grid2">
+      <div class="sect"><h3>Fixture-totalen</h3>
+        <table><thead><tr><th>Type</th><th class="num">Aantal</th><th class="num">Watt</th></tr></thead>
+        <tbody>${typeRows}</tbody></table></div>
+      <div class="sect"><h3>Universe-allocatie</h3>
+        <table><thead><tr><th>Universe</th><th class="num">Fix</th><th class="num">Adres</th></tr></thead>
+        <tbody>${uniRows}</tbody></table></div>
+    </div>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[project]
+name = "lightbook"
+version = "0.1.0"
+description = "Genereer een Lightbook-PDF + grandMA3 patch-XML uit WYSIWYG (CSV/XLS) of MVR"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Sander Bloem" }]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "reportlab>=4.0",
+    "pypdf>=4.0",
+    "xlrd>=2.0",
+    "openpyxl>=3.1",
+    "flask>=3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+lightbook = "lightbook.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]  # SPDX-licentievelden (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["lightbook", "lightbook.parsers", "lightbook.web"]
+
+[tool.setuptools.package-data]
+"lightbook.web" = ["templates/*.html", "static/*"]
